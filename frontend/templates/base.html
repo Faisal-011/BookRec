@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BookRec - Discover Your Next Favorite Book{% endblock %}</title>
+    
+    <!-- Meta tags for better SEO -->
+    <meta name="description" content="Discover and rate books, get personalized recommendations based on your reading preferences">
+    <meta name="keywords" content="books, recommendations, reading, literature, book discovery">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css">
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="/static/css/main.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i data-feather="book-open"></i>
+                <span>BookRec</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/books" class="nav-link">Browse Books</a>
+                
+                {% if current_user.is_authenticated %}
+                    <a href="/recommendations" class="nav-link">For You</a>
+                    <a href="/dashboard" class="nav-link">Dashboard</a>
+                    <div class="nav-dropdown">
+                        <button class="nav-dropdown-toggle">
+                            <i data-feather="user"></i>
+                            <span>{{ current_user.username }}</span>
+                            <i data-feather="chevron-down"></i>
+                        </button>
+                        <div class="nav-dropdown-menu">
+                            <a href="/profile" class="dropdown-item">
+                                <i data-feather="user"></i>
+                                Profile
+                            </a>
+                            <a href="/auth/logout" class="dropdown-item">
+                                <i data-feather="log-out"></i>
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="/auth/login" class="nav-link">Login</a>
+                    <a href="/auth/register" class="btn btn-primary">Sign Up</a>
+                {% endif %}
+            </div>
+            
+            <!-- Mobile menu button -->
+            <button class="nav-mobile-toggle">
+                <i data-feather="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main-content">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alerts">
+                    {% for message in messages %}
+                        <div class="alert alert-info">
+                            <i data-feather="info"></i>
+                            {{ message }}
+                            <button class="alert-close" onclick="this.parentElement.remove()">
+                                <i data-feather="x"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>BookRec</h3>
+                    <p>Discover your next favorite book with personalized recommendations powered by AI.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Features</h4>
+                    <ul>
+                        <li><a href="/books">Browse Books</a></li>
+                        <li><a href="/recommendations">Get Recommendations</a></li>
+                        <li>Rate & Review</li>
+                        <li>Purchase Links</li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Account</h4>
+                    <ul>
+                        {% if current_user.is_authenticated %}
+                            <li><a href="/dashboard">Dashboard</a></li>
+                            <li><a href="/profile">Profile</a></li>
+                        {% else %}
+                            <li><a href="/auth/login">Login</a></li>
+                            <li><a href="/auth/register">Sign Up</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; {{ moment().year }} BookRec. Built with ❤️ for book lovers.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.js"></script>
+    <script src="/static/js/main.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+        // Initialize Feather icons
+        feather.replace();
+    </script>
+</body>
+</html>

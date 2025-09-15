@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}BookRec - Discover Your Next Favorite Book{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <h1>Discover Your Next Favorite Book</h1>
+        <p>Get personalized book recommendations powered by AI and fellow readers' insights</p>
+        
+        <div class="search-bar">
+            <form class="search-form">
+                <input type="text" 
+                       class="search-input" 
+                       placeholder="Search for books, authors, or genres..." 
+                       autocomplete="off">
+                <button type="submit" class="search-btn">
+                    <i data-feather="search"></i>
+                </button>
+            </form>
+        </div>
+        
+        {% if not current_user.is_authenticated %}
+        <div style="margin-top: 2rem;">
+            <a href="/auth/register" class="btn btn-primary btn-lg">
+                <i data-feather="user-plus"></i>
+                Get Started Free
+            </a>
+            <a href="/books" class="btn btn-outline btn-lg">
+                <i data-feather="book-open"></i>
+                Browse Books
+            </a>
+        </div>
+        {% else %}
+        <div style="margin-top: 2rem;">
+            <a href="/recommendations" class="btn btn-primary btn-lg">
+                <i data-feather="star"></i>
+                My Recommendations
+            </a>
+            <a href="/books" class="btn btn-outline btn-lg">
+                <i data-feather="book-open"></i>
+                Browse Books
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <!-- Features Section -->
+    <section class="py-4" style="padding: 4rem 0;">
+        <div class="text-center" style="margin-bottom: 3rem;">
+            <h2>Why Choose BookRec?</h2>
+            <p>Discover books tailored to your unique taste with our intelligent recommendation system</p>
+        </div>
+        
+        <div class="features-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 4rem;">
+            <div class="feature-card" style="text-align: center; padding: 2rem; background: var(--background-alt); border-radius: var(--border-radius-lg);">
+                <div style="width: 64px; height: 64px; margin: 0 auto 1rem; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                    <i data-feather="brain"></i>
+                </div>
+                <h3>Smart Recommendations</h3>
+                <p>Our AI analyzes your reading history and preferences to suggest books you'll love</p>
+            </div>
+            
+            <div class="feature-card" style="text-align: center; padding: 2rem; background: var(--background-alt); border-radius: var(--border-radius-lg);">
+                <div style="width: 64px; height: 64px; margin: 0 auto 1rem; background: var(--success-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                    <i data-feather="users"></i>
+                </div>
+                <h3>Community Driven</h3>
+                <p>Connect with fellow readers and discover books through community ratings and reviews</p>
+            </div>
+            
+            <div class="feature-card" style="text-align: center; padding: 2rem; background: var(--background-alt); border-radius: var(--border-radius-lg);">
+                <div style="width: 64px; height: 64px; margin: 0 auto 1rem; background: var(--warning-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem;">
+                    <i data-feather="shopping-cart"></i>
+                </div>
+                <h3>Easy Purchase</h3>
+                <p>Find the best prices across multiple retailers with direct purchase links</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Books Section -->
+    <section style="padding: 2rem 0;">
+        <div class="text-center" style="margin-bottom: 3rem;">
+            <h2>Popular Books</h2>
+            <p>Discover what other readers are loving right now</p>
+        </div>
+        
+        <div id="popular-books-loading" class="text-center">
+            <div class="loading">
+                <div class="spinner"></div>
+                <span>Loading popular books...</span>
+            </div>
+        </div>
+        
+        <div id="popular-books" class="books-grid" style="display: none;"></div>
+        
+        <div class="text-center" style="margin-top: 3rem;">
+            <a href="/books" class="btn btn-primary">
+                <i data-feather="book-open"></i>
+                View All Books
+            </a>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    {% if not current_user.is_authenticated %}
+    <section class="cta-section" style="text-align: center; padding: 4rem 2rem; background: linear-gradient(135deg, var(--primary-color), var(--primary-light)); border-radius: var(--border-radius-lg); margin: 4rem 0; color: white;">
+        <h2 style="color: white; margin-bottom: 1rem;">Ready to Find Your Next Great Read?</h2>
+        <p style="color: rgba(255,255,255,0.9); font-size: 1.125rem; margin-bottom: 2rem;">Join thousands of readers who have discovered their favorite books through BookRec</p>
+        <a href="/auth/register" class="btn" style="background: white; color: var(--primary-color); font-weight: 600;">
+            <i data-feather="arrow-right"></i>
+            Start Your Journey
+        </a>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadPopularBooks();
+});
+
+async function loadPopularBooks() {
+    try {
+        const response = await fetch('/api/books/popular?limit=8');
+        if (response.ok) {
+            const data = await response.json();
+            displayPopularBooks(data.books);
+        }
+    } catch (error) {
+        console.error('Error loading popular books:', error);
+        document.getElementById('popular-books-loading').innerHTML = `
+            <p style="color: var(--text-muted);">Unable to load popular books. Please try again later.</p>
+        `;
+    }
+}
+
+function displayPopularBooks(books) {
+    const container = document.getElementById('popular-books');
+    const loading = document.getElementById('popular-books-loading');
+    
+    if (books.length === 0) {
+        loading.innerHTML = '<p style="color: var(--text-muted);">No popular books available yet.</p>';
+        return;
+    }
+    
+    container.innerHTML = books.map(book => createBookCardHTML(book)).join('');
+    loading.style.display = 'none';
+    container.style.display = 'grid';
+    
+    // Re-initialize Feather icons
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+}
+
+function createBookCardHTML(book) {
+    const authors = Array.isArray(book.authors) ? book.authors : 
+                   (book.authors ? JSON.parse(book.authors) : []);
+    const authorsText = bookRec.formatAuthors(authors);
+    const imageUrl = book.image_url || book.thumbnail_url;
+    const truncatedDescription = bookRec.truncateText(book.description, 120);
+    
+    return `
+        <div class="book-card" data-book-id="${book.id}" data-book-title="${book.title}">
+            <div class="book-image">
+                ${imageUrl ? 
+                    `<img src="${imageUrl}" alt="${book.title}" loading="lazy">` :
+                    `<div class="book-image-placeholder">
+                        <i data-feather="book"></i>
+                    </div>`
+                }
+                ${book.average_rating > 0 ? 
+                    `<div class="book-rating">
+                        <i data-feather="star"></i>
+                        ${book.average_rating} (${book.ratings_count})
+                    </div>` : ''
+                }
+            </div>
+            <div class="book-content">
+                <h3 class="book-title">${book.title}</h3>
+                <p class="book-authors">${authorsText}</p>
+                ${truncatedDescription ? 
+                    `<p class="book-description">${truncatedDescription}</p>` : ''
+                }
+                <div class="book-actions">
+                    {% if current_user.is_authenticated %}
+                    <div class="star-rating" data-book-id="${book.id}" data-current-rating="${book.user_rating || 0}">
+                        ${[1,2,3,4,5].map(rating => 
+                            `<i data-feather="star" class="star ${(book.user_rating || 0) >= rating ? 'filled' : ''}"></i>`
+                        ).join('')}
+                    </div>
+                    {% endif %}
+                    <button class="btn btn-primary btn-sm purchase-btn" data-book-id="${book.id}">
+                        <i data-feather="shopping-cart"></i>
+                        Buy
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+</script>
+{% endblock %}
