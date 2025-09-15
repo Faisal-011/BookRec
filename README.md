@@ -28,7 +28,7 @@ A modern, minimalistic book recommendation system that allows users to discover,
 - **Responsive Design**: Mobile-first approach
 
 ### Database
-- **SQLite**: Development database (easily switchable to PostgreSQL)
+- **SQLite**: Development database
 
 ## Installation & Setup
 
