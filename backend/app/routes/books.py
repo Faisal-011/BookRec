@@ -16,6 +16,7 @@ def get_books():
     search = request.args.get('search', '')
     category = request.args.get('category', '')
     author = request.args.get('author', '')
+    sort = request.args.get('sort', 'popularity')
     
     query = Book.query
     
